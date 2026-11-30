@@ -1,35 +1,35 @@
 {
-  "updated": "11-30 06:56",
-  "note": "월요일 아침 · 삼성전자 17만9,100원(+4.55%)·코스피 4,915.68 마감 · XRP 0.93달러 약세 · 부천 4~15도, 미세먼지 좋음",
+  "updated": "12-01 06:52",
+  "note": "화요일 아침 · 삼성전자 19만1,700원(+7.04%)·코스피 5,221.17 마감 · XRP 0.93달러 약세 · 부천 3~12도, 미세먼지 나쁨",
   "weather": {
     "city": "부천",
     "condition": "구름 조금",
-    "temp": 6,
-    "high": 15,
-    "low": 4,
+    "temp": 7,
+    "high": 12,
+    "low": 3,
     "humidity": 86,
-    "air": "좋음"
+    "air": "나쁨"
   },
   "markets": [
     {
       "symbol": "005930",
       "name": "삼성전자",
-      "price": 179100,
-      "change": 4.55,
+      "price": 191700,
+      "change": 7.04,
       "currency": "KRW"
     },
     {
       "symbol": "XRP",
       "name": "리플 XRP",
-      "price": 0.9317,
-      "change": -0.36,
+      "price": 0.9314,
+      "change": -0.05,
       "currency": "USD"
     },
     {
       "symbol": "0005A0",
       "name": "KODEX S&P500 OTM",
-      "price": 8175,
-      "change": -0.67,
+      "price": 8145,
+      "change": -0.37,
       "currency": "KRW"
     }
   ]
