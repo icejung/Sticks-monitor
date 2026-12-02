@@ -451,7 +451,13 @@ static void bodyReact(GemState st) {
 }
 
 static void bodyInit() {
-  uint8_t ver = ioeRead8(0x02);
+  // PY32 는 부팅이 느려서 몇 번 더 물어본다 (공식 펌웨어도 최대 1.2초 재시도)
+  uint8_t ver = 0;
+  for (int i = 0; i < 6; ++i) {
+    ver = ioeRead8(0x02);
+    if (ver != 0x00 && ver != 0xFF) break;
+    delay(200);
+  }
   g_ioeOk = (ver != 0x00 && ver != 0xFF);
   Serial.printf("[body] IO 확장 버전 0x%02X %s\n", ver, g_ioeOk ? "OK" : "없음");
 
@@ -460,7 +466,7 @@ static void bodyInit() {
     ioeWriteBit(0x03, 0x04, 0, true);
     ioeWriteBit(0x09, 0x0A, 0, true);
     ioeWriteBit(0x05, 0x06, 0, true);
-    delay(120);
+    delay(400);                            // 서보가 켜지고 준비될 시간
 
     // RGB LED (핀 13, 12개)
     ioeWriteBit(0x03, 0x04, 13, true);
