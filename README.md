@@ -1,5 +1,8 @@
 # StickS3 미니 모니터
 
+> **StackChan(스택찬) 한글 펌웨어는 이 `stackchan` 브랜치에 있습니다** → [README_STACKCHAN.md](README_STACKCHAN.md)
+> 같은 저장소에서 `src/stackchan/` 에 따로 들어 있고, `main` 의 StickS3 펌웨어(`src/main.cpp`)는 그대로입니다.
+
 M5Stack **StickS3**(ESP32-S3-PICO-1-N8R8, 1.14" 135×240 LCD) 한 대로 만드는 책상 위 미니 대시보드입니다.
 집 네트워크에 붙여 두면 5분마다 GitHub의 `status.json`을 받아 **날씨·짧은 메모·관심 종목 시세**를 보여 주고,
 3페이지에서는 **버튼 한 번으로 말해서 Gemini 무료 등급에 물어보는 음성 Q&A**를 쓸 수 있습니다.
