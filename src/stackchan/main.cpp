@@ -1031,7 +1031,7 @@ static float mouthLevel() {
 static constexpr int FACE_CX = 160;
 static constexpr int FACE_CY = 96;
 static constexpr int FACE_W  = 176;
-static constexpr int FACE_H  = 148;
+static constexpr int FACE_H  = 142;
 
 static void drawEye(int cx, int cy, float open, int look, uint16_t col) {
   if (open < 0.12f) {
@@ -1065,7 +1065,7 @@ static void drawMouth(FaceExpr e, int cx, int cy) {
       break;
     case F_SPEAK: {
       float lv = mouthLevel();
-      int h = 5 + (int)(lv * 22.0f);
+      int h = 4 + (int)(lv * 18.0f);
       g_ui->fillEllipse(cx, cy, 14 + (int)(lv * 4), h, C_MOUTH);
       if (h > 10) g_ui->fillEllipse(cx, cy + h / 3, 8, h / 3, C_BLUSH);
       break;
@@ -1230,11 +1230,11 @@ static void drawFacePage() {
   wrapText(line1, W - 32, &fonts::efontKR_12, lines);
   if (answerText) {
     // 답변은 두 줄까지 패널에 그대로 보여 준다 (그 사이엔 얼굴이 계속 움직인다)
-    int ty = py + 3;
-    for (size_t i = 0; i < lines.size() && i < 2; ++i, ty += 14) {
+    int ty = py + 2;
+    for (size_t i = 0; i < lines.size() && i < 2; ++i, ty += 13) {
       putText(lines[i].c_str(), 16, ty, c1, &fonts::efontKR_12);
     }
-    if (line2.length()) putText(line2.c_str(), 16, py + 30, C_DIM, &fonts::efontKR_10);
+    if (line2.length()) putText(line2.c_str(), 16, py + 29, C_DIM, &fonts::efontKR_10);
   } else {
     int y = py + (line2.length() ? 4 : 9);
     if (!lines.empty()) putText(lines[0].c_str(), 16, y, c1, &fonts::efontKR_12);
