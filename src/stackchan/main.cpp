@@ -211,6 +211,8 @@ static uint8_t  g_env[48];                // 말하는 동안 입 벌림 (TTS �
 static bool     g_envOk = false;
 static float    g_micLevel = 0;           // 듣는 동안 마이크 크기 0~1
 static uint32_t g_recNextAt = 0;          // 다음 녹음 덩어리를 넣을 시각
+static int16_t* g_lastChunk = nullptr;    // 방금 큐에 넣은 덩어리 (다음에 크기 측정)
+static size_t   g_lastLen = 0;
 
 static bool gemTtsFetch();
 static void gemStopSpeak();
@@ -1110,7 +1112,7 @@ static void drawFacePage() {
   if (blinkAt == 0) blinkAt = now + 3000;
   float open = 1.0f;
   if ((int32_t)(now - blinkAt) >= 0) {
-    blinkUntil = now + 130;
+    blinkUntil = now + 170;
     blinkAt = now + 2600 + (now % 4000);
   }
   if ((int32_t)(blinkUntil - now) > 0) open = 0.06f;
@@ -1993,17 +1995,23 @@ static void gemTick() {
         if (chunk > 1600) chunk = 1600;                 // 100ms
         int16_t* dst = (int16_t*)((uint8_t*)g_micBuf + 44) + g_gem.samples;
         if (M5.Mic.record(dst, chunk, GEM_SR)) {
-          g_recNextAt = millis() + (uint32_t)(chunk * 1000 / GEM_SR);
-          // 마이크 크기 (막대 표시용)
-          uint32_t peak = 0;
-          for (size_t i = 0; i < chunk; i += 4) {
-            int v = dst[i];
-            uint32_t a = (uint32_t)(v < 0 ? -v : v);
-            if (a > peak) peak = a;
+          // 바로 앞 덩어리는 이제 다 채워졌으니 그걸로 소리 크기를 잰다
+          // (방금 큐에 넣은 버퍼를 읽으면 아직 채우는 중이라 값이 틀린다)
+          if (g_lastChunk) {
+            uint32_t peak = 0;
+            for (size_t i = 0; i < g_lastLen; i += 4) {
+              int v = g_lastChunk[i];
+              uint32_t a = (uint32_t)(v < 0 ? -v : v);
+              if (a > peak) peak = a;
+            }
+            float lv = peak / 8000.0f;
+            if (lv > 1.0f) lv = 1.0f;
+            g_micLevel = g_micLevel * 0.7f + lv * 0.3f;
+            g_lastChunk = nullptr;
           }
-          float lv = peak / 8000.0f;
-          if (lv > 1.0f) lv = 1.0f;
-          g_micLevel = g_micLevel * 0.7f + lv * 0.3f;
+          g_lastChunk = dst;
+          g_lastLen = chunk;
+          g_recNextAt = millis() + (uint32_t)(chunk * 1000 / GEM_SR);
           g_gem.samples += chunk;
         }
       }
@@ -2190,14 +2198,14 @@ void loop() {
   }
 
   // 애니메이션: 얼굴은 자주, 나머지는 느리게
-  uint32_t interval = 500;
+  uint32_t interval = 800;
   if (g_page == P_FACE) {
     if (g_gem.state == G_REC)            interval = 70;
     else if (g_gem.state == G_SPEAK)     interval = 60;
     else if (g_gem.state == G_WARMUP ||
              g_gem.state == G_SEND ||
              g_gem.state == G_TTS)       interval = 120;
-    else                                 interval = 220;
+    else                                 interval = 120;   // 깜빡임을 놓치지 않게
   }
 
   if (g_needDraw || (millis() - g_lastDrawAt) > interval) {
